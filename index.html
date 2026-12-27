@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CertTrace — Material Cert &amp; Lot Traceability for a Small Fab Shop</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">&#9635;</span>
+      <div>
+        <strong>CertTrace</strong>
+        <small>Material certs &amp; lot traceability</small>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-view="dashboard">Dashboard <span class="badge" id="alertBadge"></span></button>
+      <button class="nav-btn" data-view="lots">Lot Register</button>
+      <button class="nav-btn" data-view="parts">Parts</button>
+      <button class="nav-btn" data-view="pos">Purchase Orders</button>
+      <button class="nav-btn" data-view="trace">Trace</button>
+    </nav>
+    <div class="side-foot">
+      <p>Demo data lives in your browser (localStorage). Nothing is sent anywhere. Use Export / Import to move data between machines.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 id="viewTitle">Dashboard</h1>
+      <div class="top-actions">
+        <button id="exportJsonBtn" type="button">Export JSON</button>
+        <button id="importJsonBtn" type="button">Import JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <button id="resetBtn" type="button" class="danger">Reset demo data</button>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Lots on record</span><span class="stat-value" id="statLots">–</span></div>
+        <div class="stat"><span class="stat-label">Certs valid</span><span class="stat-value" id="statValid">–</span></div>
+        <div class="stat warn"><span class="stat-label">Certs expiring or expired</span><span class="stat-value" id="statExpiring">–</span></div>
+        <div class="stat danger-stat"><span class="stat-label">Open alerts</span><span class="stat-value" id="statAlerts">–</span></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Alerts</h2>
+          <ul class="attention" id="alertList"></ul>
+        </div>
+        <div class="card">
+          <h2>Certs needing attention</h2>
+          <table class="table" id="certAttentionTable">
+            <thead><tr><th>Lot</th><th>Mill cert</th><th>Valid through</th><th>Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="hint" id="certAttentionEmpty" hidden>Every cert on file is valid. Good shape.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Lots by material</h2>
+          <div id="materialBars"></div>
+        </div>
+        <div class="card">
+          <h2>Coverage</h2>
+          <dl class="kv" id="coverageBox"></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOT REGISTER -->
+    <section id="view-lots" class="view">
+      <div class="toolbar">
+        <input type="search" id="lotSearch" placeholder="Search lot, cert, or heat number…" aria-label="Search lots">
+        <select id="lotMaterialFilter" aria-label="Filter by material"></select>
+        <select id="lotStatusFilter" aria-label="Filter by cert status">
+          <option value="all">All cert statuses</option>
+          <option value="Valid">Valid</option>
+          <option value="Expiring soon">Expiring soon</option>
+          <option value="Expired">Expired</option>
+          <option value="Missing">Missing</option>
+        </select>
+        <button id="addLotBtn" type="button" class="primary">+ Add lot</button>
+      </div>
+      <div class="card table-wrap">
+        <table class="table" id="lotsTable">
+          <thead>
+            <tr>
+              <th>Lot</th><th>Material</th><th class="num">Thickness</th><th>Supplier</th><th>Mill</th><th>Mill cert</th><th>Heat no.</th><th>Received</th><th class="num">Remaining</th><th>Cert status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="lotsBody"></tbody>
+        </table>
+        <p class="hint">Click a row to see which parts and POs draw from that lot.</p>
+      </div>
+    </section>
+
+    <!-- PARTS -->
+    <section id="view-parts" class="view">
+      <div class="toolbar">
+        <input type="search" id="partSearch" placeholder="Search part code or name…" aria-label="Search parts">
+        <select id="partMaterialFilter" aria-label="Filter by material"></select>
+        <button id="addPartBtn" type="button" class="primary">+ Add part</button>
+      </div>
+      <div class="card table-wrap">
+        <table class="table" id="partsTable">
+          <thead>
+            <tr>
+              <th>Part</th><th>Name</th><th>Material</th><th class="num">Thickness</th><th>Cut from lot</th><th>Mill cert</th><th class="num">Qty</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="partsBody"></tbody>
+        </table>
+        <p class="hint">Every part is cut from one lot. Change the lot here and the trace chain follows it.</p>
+      </div>
+    </section>
+
+    <!-- PURCHASE ORDERS -->
+    <section id="view-pos" class="view">
+      <div class="toolbar">
+        <select id="poStatusFilter" aria-label="Filter by PO status">
+          <option value="all">All PO statuses</option>
+          <option value="Active">Active</option>
+          <option value="Shipped">Shipped</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <button id="addPoBtn" type="button" class="primary">+ Add PO</button>
+      </div>
+      <div class="card table-wrap">
+        <table class="table" id="posTable">
+          <thead>
+            <tr>
+              <th>PO</th><th>Customer</th><th>Parts</th><th>Ordered</th><th>Due</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="posBody"></tbody>
+        </table>
+        <p class="hint">Click a row to trace the whole PO back to its mill certs.</p>
+      </div>
+    </section>
+
+    <!-- TRACE -->
+    <section id="view-trace" class="view">
+      <div class="toolbar">
+        <label for="tracePart">Part</label>
+        <select id="tracePart"></select>
+        <button id="tracePartBtn" type="button" class="primary">Trace part</button>
+        <label for="tracePo">Purchase order</label>
+        <select id="tracePo"></select>
+        <button id="tracePoBtn" type="button" class="primary">Trace PO</button>
+      </div>
+      <div class="card" id="traceCard" hidden>
+        <h2 id="traceTitle">Trace</h2>
+        <div id="traceChain"></div>
+      </div>
+      <div class="card">
+        <h2>Trace report</h2>
+        <div class="toolbar">
+          <button id="copyReportBtn" type="button" class="primary" disabled>Copy report</button>
+          <button id="downloadReportBtn" type="button" disabled>Download .txt</button>
+        </div>
+        <pre id="traceReport" class="report-output">Pick a part or a PO above and trace it. The full chain, part to lot to mill cert to supplier, appears here as a plain text report you can hand to a customer or an auditor.</pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modalBackdrop" class="modal-backdrop hidden">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
