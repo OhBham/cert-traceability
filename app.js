@@ -1,5 +1,5 @@
 'use strict';
-/* CertTrace — material cert and lot traceability for a small fab shop.
+/* CertTrace: material cert and lot traceability for a small fab shop.
    Plain JS, no dependencies. Data lives in localStorage, nothing is sent anywhere.
    Pure logic (seed, cert status, alerts, trace chains, report text) is kept
    separate from the DOM code below so it can be tested on its own. */
@@ -101,8 +101,8 @@ function computeAlerts(state, today) {
     var parts = state.parts.filter(function (p) { return p.lotId === lot.id; });
     var activeParts = parts.filter(function (p) { return active[p.id]; });
     var status = deriveCertStatus(lot, today);
-    if (status === 'Missing' && parts.length > 0) {
-      alerts.push({ severity: 'high', lotId: lot.id, text: 'Cert missing: lot ' + lot.lotCode + ' (' + lot.material + ') has ' + parts.length + ' part(s) on file but no mill cert number recorded.' });
+    if (status === 'Missing' && activeParts.length > 0) {
+      alerts.push({ severity: 'high', lotId: lot.id, text: 'Cert missing: lot ' + lot.lotCode + ' (' + lot.material + ') has no mill cert number recorded and ' + activeParts.length + ' part(s) from it are on active POs.' });
     }
     if (status === 'Expired' && activeParts.length > 0) {
       alerts.push({ severity: 'high', lotId: lot.id, text: 'Cert expired: lot ' + lot.lotCode + ' mill cert ' + lot.millCert + ' expired ' + lot.certValidThrough + ' and ' + activeParts.length + ' part(s) from it are on active POs.' });
@@ -366,7 +366,7 @@ function renderDashboard() {
   state.lots.forEach(function (lot) {
     var s = deriveCertStatus(lot, today);
     if (s === 'Valid') valid++;
-    else expiring++;
+    else if (s === 'Expiring soon' || s === 'Expired') expiring++;
   });
   var activePos = state.pos.filter(function (po) { return po.status === 'Active'; }).length;
   $('statLots').textContent = state.lots.length;

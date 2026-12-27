@@ -1,4 +1,4 @@
-# CertTrace — Material Cert & Lot Traceability for a Small Fab Shop
+# CertTrace: Material Cert & Lot Traceability for a Small Fab Shop
 
 A single-page tool for a one-person sheet-metal cutting shop to answer the
 question a customer or an auditor asks sooner or later: **which mill cert
@@ -50,40 +50,40 @@ restores the seeded example lots, parts, and POs.
 
 ## Screenshots
 
-Screenshots are coming once the live demo is up.
+![CertTrace dashboard](screenshots/certtrace-dashboard.png)
 
 ## Features
 
-- **Dashboard** — lots on record, certs valid, certs expiring or expired,
+- **Dashboard**: lots on record, certs valid, certs expiring or expired,
   open alerts, certs needing attention, lots by material, and trace
   coverage for parts on active POs.
-- **Lot Register** — search, filter by material and cert status, add, edit,
+- **Lot Register**: search, filter by material and cert status, add, edit,
   and delete lots. Click any lot to see which parts were cut from it and
   which POs those parts are on. A lot with parts on file cannot be deleted
   until those parts are moved or deleted, because the trace chain must stay
   intact.
-- **Parts** — every part is cut from one lot, and the part form enforces
+- **Parts**: every part is cut from one lot, and the part form enforces
   that the part material and thickness match the lot. Click any part to
   trace it.
-- **Purchase Orders** — customer, parts, order and due dates, status. Click
+- **Purchase Orders**: customer, parts, order and due dates, status. Click
   any PO to trace the whole order back to its mill certs.
-- **Trace** — pick a part or a PO and see the full chain: part to lot to
+- **Trace**: pick a part or a PO and see the full chain: part to lot to
   mill cert to supplier. The trace report is plain text you can copy or
   download as a .txt file and hand to a customer or an auditor.
-- **Alerts** — cert missing, cert expired, cert expiring within 30 days,
+- **Alerts**: cert missing, cert expired, cert expiring within 30 days,
   lot exhausted, and lot running low, each only when the lot feeds an
   active job, so the list stays about work that is actually at risk.
-- **Exports** — full-data JSON export and import, plus the trace report as
+- **Exports**: full-data JSON export and import, plus the trace report as
   a downloadable text file.
 
 ## How cert status works
 
-- **Valid** — a mill cert number is on file and its valid-through date is
+- **Valid**: a mill cert number is on file and its valid-through date is
   more than 30 days out.
-- **Expiring soon** — the cert is valid through a date within the next 30
+- **Expiring soon**: the cert is valid through a date within the next 30
   days.
-- **Expired** — the valid-through date has passed.
-- **Missing** — no mill cert number is recorded for the lot.
+- **Expired**: the valid-through date has passed.
+- **Missing**: no mill cert number is recorded for the lot.
 
 Status is derived from the dates on the lot, never typed in by hand, so it
 cannot drift out of sync with the record.
@@ -115,7 +115,7 @@ them with your real records.
 
 ## Built with
 
-Plain HTML, CSS, and JavaScript — no frameworks, no build step, no external
+Plain HTML, CSS, and JavaScript: no frameworks, no build step, no external
 fonts or libraries, so the page works offline and on GitHub Pages as-is.
 
 Built with AI assistance (Muse) as a portfolio project. Max Parmacek
